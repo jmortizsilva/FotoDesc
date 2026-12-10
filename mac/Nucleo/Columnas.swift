@@ -47,9 +47,3 @@ public func valorCelda(_ columna: Columna, nombre: String, datos: Metadatos) -> 
     case .ubicacion: ubicacionLegible(datos.gps)
     }
 }
-
-/// Lo que dice VoiceOver de una celda: su valor, o "sin datos" si está vacía.
-public func textoAccesibleCelda(_ valor: String) -> String {
-    let limpio = valor.trimmingCharacters(in: .whitespacesAndNewlines)
-    return limpio.isEmpty ? "sin datos" : limpio
-}

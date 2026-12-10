@@ -22,12 +22,6 @@ import Testing
     #expect(valorCelda(.descripcion, nombre: "a.jpg", datos: datos) == "Un barco. Atracado en el puerto.")
 }
 
-@Test func celdaVaciaSeLeeComoSinDatos() {
-    #expect(textoAccesibleCelda("") == "sin datos")
-    #expect(textoAccesibleCelda("  ") == "sin datos")
-    #expect(textoAccesibleCelda("10:56:28") == "10:56:28")
-}
-
 @Test func titulosIgualesQueEnWindows() {
     #expect(Columna.allCases.map(\.titulo) == ["Nombre", "Descripción", "Fecha", "Hora", "Ubicación"])
 }

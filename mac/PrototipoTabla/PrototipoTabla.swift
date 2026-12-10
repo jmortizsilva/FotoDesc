@@ -25,11 +25,12 @@ final class Modelo: ObservableObject {
     }
 }
 
-/// Celda de texto: VoiceOver dice "sin datos" si está vacía.
+/// Celda de texto. Vacía, VoiceOver dice "celda vacía", como en cualquier tabla de Mac:
+/// se decidió así en vez de forzar el "sin datos" de Windows (10/12/2026).
 struct Celda: View {
     let texto: String
     var body: some View {
-        Text(texto).lineLimit(1).accessibilityLabel(textoAccesibleCelda(texto))
+        Text(texto).lineLimit(1)
     }
 }
 
@@ -77,10 +78,13 @@ struct VentanaPrincipal: View {
         tablaEnfocada = true
         // El anuncio va después de mover el foco y con prioridad alta: si fuera antes,
         // VoiceOver lo cortaría al leer el control que recibe el foco.
-        try? await Task.sleep(for: .milliseconds(400))
-        var texto = AttributedString(anuncio)
-        texto.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(texto).post()
+        // Se usa la notificación de AppKit desde la ventana: AccessibilityNotification de
+        // SwiftUI no llegó a VoiceOver en la primera prueba (10/12/2026).
+        try? await Task.sleep(for: .milliseconds(600))
+        NSAccessibility.post(element: NSApp.keyWindow ?? NSApp as Any,
+                             notification: .announcementRequested,
+                             userInfo: [.announcement: anuncio,
+                                        .priority: NSAccessibilityPriorityLevel.high.rawValue])
     }
 }
 
