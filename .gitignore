@@ -6,3 +6,5 @@ build/
 dist/
 *.exe
 *.spec
+.build/
+.swiftpm/
