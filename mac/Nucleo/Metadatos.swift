@@ -42,10 +42,12 @@ public func fechaExifATexto(_ valor: String) -> (fecha: String, hora: String) {
     return ("\(trozos[2])/\(trozos[1])/\(trozos[0])", String(partes[1]))
 }
 
-/// Saca los metadatos de las propiedades de ImageIO y de una función que lee texto
-/// del XMP por su ruta. Separado de la lectura del archivo para poder probarlo.
+/// Saca los metadatos de las propiedades de ImageIO, de una función que lee texto del
+/// XMP por su ruta y de otra que da la descripción de FotoDesc 1.0 (solo se pide si el
+/// XMP no tiene ninguna). Separado de la lectura del archivo para poder probarlo.
 public func extraerMetadatos(propiedades: [String: Any],
-                             textoXMP: (String) -> String?) -> Metadatos {
+                             textoXMP: (String) -> String?,
+                             descripcionAntigua: () -> String? = { nil }) -> Metadatos {
     var datos = Metadatos()
 
     var descripcionXMP: String?
@@ -55,10 +57,7 @@ public func extraerMetadatos(propiedades: [String: Any],
             break
         }
     }
-    // Falta la descripción de FotoDesc 1.0 (EXIF ImageDescription): ImageIO la presenta
-    // como dc:description e IPTC Caption, igual que un pie de foto, y no se distinguen.
-    // Se leerá directamente del bloque EXIF en la fase de metadatos.
-    datos.descripcion = descripcionXMP ?? ""
+    datos.descripcion = descripcionXMP ?? descripcionAntigua() ?? ""
 
     if let gps = propiedades[kCGImagePropertyGPSDictionary as String] as? [String: Any],
        let latitud = gps[kCGImagePropertyGPSLatitude as String] as? Double,
@@ -80,9 +79,12 @@ public func leerMetadatos(_ url: URL) -> Metadatos {
     guard let origen = CGImageSourceCreateWithURL(url as CFURL, nil) else { return Metadatos() }
     let propiedades = CGImageSourceCopyPropertiesAtIndex(origen, 0, nil) as? [String: Any] ?? [:]
     let xmp = CGImageSourceCopyMetadataAtIndex(origen, 0, nil)
-    return extraerMetadatos(propiedades: propiedades) { ruta in
+    return extraerMetadatos(propiedades: propiedades, textoXMP: { ruta in
         guard let xmp else { return nil }
         // Para las propiedades con idiomas (rdf:Alt) devuelve la de x-default.
         return CGImageMetadataCopyStringValueWithPath(xmp, nil, ruta as CFString) as String?
-    }
+    }, descripcionAntigua: {
+        // ImageIO no la distingue de un pie de foto: se lee del bloque EXIF (ver Exif.swift).
+        (try? Data(contentsOf: url)).flatMap(ExifAntiguo.leerDescripcion)
+    })
 }
