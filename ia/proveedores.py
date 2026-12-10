@@ -33,7 +33,7 @@ PROVEEDORES = [
               ["qwen/qwen3.8-27b"]),
     Proveedor("openrouter", "OpenRouter", "OpenRouter", COMPATIBLE_OPENAI,
               "https://openrouter.ai/api/v1",
-              ["thinkingmachines/inkling-2-small:free"]),
+              ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free"]),
     Proveedor("ollama", "Ollama (en este ordenador)", "Ollama", COMPATIBLE_OPENAI,
               "http://localhost:11434/v1",
               ["qwen3-vl:8b", "gemma3:4b"],
