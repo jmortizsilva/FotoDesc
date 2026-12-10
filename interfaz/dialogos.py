@@ -12,7 +12,7 @@ class DialogoAcercaDe(wx.Dialog):
         panel = wx.Panel(self)
         vbox = wx.BoxSizer(wx.VERTICAL)
         texto = (
-            "Versión: 1.0\n\n"
+            "Versión 2.0\n\n"
             "Soy una persona, que a pesar de a penas tener resto visual, le gusta la fotografía y guardar recuerdos de los viajes.\n\n"
             "De esto surgió una conversación con mi amigo Ramón Corominas que gracias a sus muchos conocimientos, entre otras cosas en Python, me preparó una mini app para que desde el menú de aplicaciones, al estar situado encima de un archivo JPG, pudiera añadirle una descripción que se guarda directamente en la imagen.\n\n"
             "Si esta imagen se comparte mediante correo electrónico o de cualquier otra forma que no sea Whatsapp (Telegram no lo se porque no es accesible para ciegos al menos en iOS y no lo he probado), esta descripción se mantiene, con lo que es posible tener tus fotos en tu dispositivo móvil descritas.\n\n"
@@ -38,22 +38,20 @@ class DialogoAyuda(wx.Dialog):
         panel = wx.Panel(self)
         vbox = wx.BoxSizer(wx.VERTICAL)
         texto = (
-            "Bienvenido a FotoDesc.\n\n"
-            "Esta aplicación permite administrar imágenes y editar sus metadatos.\n\n"
             "Pantalla de inicio:\n"
-            "  • Añadir imagen (Alt+I): Selecciona una imagen individual.\n"
-            "  • Añadir carpeta (Alt+C): Selecciona una carpeta con imágenes.\n"
-            "  • Configuración (Alt+F): Accede al menú de configuración.\n\n"
-            "Pantalla de listado:\n"
-            "  • Atrás (Alt+A): Vuelve a la pantalla de inicio.\n"
-            "  • Editar (Alt+E): Abre la ventana para editar la imagen seleccionada.\n"
-            "  • Obtener descripción (Alt+O): Obtiene la descripción automática mediante la API.\n"
-            "  • Al pulsar Enter sobre una imagen se despliega un menú contextual con estas opciones.\n"
+            "  • Añadir imagen (Alt+I): elige una foto.\n"
+            "  • Añadir carpeta (Alt+C): carga todas las fotos de una carpeta.\n"
+            "  • Configuración (Alt+F): ayuda, inteligencia artificial y Acerca de.\n\n"
+            "Antes de pedir descripciones:\n"
+            "  • Inteligencia artificial (Ctrl+K): elige el servicio y escribe la clave.\n\n"
+            "Lista de fotos:\n"
+            "  • Atrás (Alt+A): vuelve a la pantalla de inicio.\n"
+            "  • Editar (Alt+E): cambia el nombre, la fecha, la hora, la descripción o las coordenadas.\n"
+            "  • Obtener descripción (Alt+O): pide la descripción a la inteligencia artificial y la guarda en la foto.\n"
+            "  • Intro: abre un menú con Editar y Obtener descripción.\n"
             "  • Flechas izquierda y derecha: leen la foto columna a columna.\n"
-            "  • Ctrl+1 a Ctrl+5: leen directamente una columna.\n\n"
-            "Cuando se añade una carpeta y ya hay imágenes cargadas, se le preguntará:\n"
-            "  ¿Desea añadir las nuevas imágenes a la lista actual o reemplazarla?\n"
-            "\nGracias por usar FotoDesc."
+            "  • Ctrl+1 a Ctrl+5: leen una columna.\n\n"
+            "Ayuda: F1."
         )
         self.help_ctrl = wx.TextCtrl(panel, value=texto, style=wx.TE_MULTILINE | wx.TE_READONLY)
         vbox.Add(self.help_ctrl, 1, wx.EXPAND | wx.ALL, 10)
