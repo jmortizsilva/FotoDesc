@@ -25,3 +25,12 @@ import Testing
 @Test func titulosIgualesQueEnWindows() {
     #expect(Columna.allCases.map(\.titulo) == ["Nombre", "Descripción", "Fecha", "Hora", "Ubicación"])
 }
+
+@Test func textosConDatos() {
+    #expect(Textos.describiendo("IMG_0311.heic") == "Describiendo IMG_0311.heic")
+    #expect(Textos.probando("Google Gemini") == "Probando Google Gemini")
+    #expect(Textos.conexionCorrecta("Google Gemini") == "Conexión correcta, Google Gemini")
+    #expect(Textos.descripcionGuardada("IMG_0311.heic") == "Descripción guardada, IMG_0311.heic")
+    #expect(Textos.noSeGuardo(ErrorGuardado.ilegible)
+            == "No se pudo guardar la descripción: el archivo no es una foto que se pueda leer.")
+}
