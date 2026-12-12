@@ -11,10 +11,16 @@ def data_url_jpeg(datos):
     return "data:image/jpeg;base64," + base64.b64encode(datos).decode("ascii")
 
 
+# Modelos que razonan mucho por defecto y no dejan apagarlo: se les pide el mínimo
+# que admiten. Con su valor por defecto («medium»), gemini-3.8-flash tardaba más de
+# 20 segundos incluso en la prueba de conexión. No admite «minimal».
+ESFUERZO_RAZONAMIENTO = {"gemini-3.8-flash": "low"}
+
+
 def construir_peticion(modelo, prompt, datos_jpeg):
     # Sin max_tokens: los modelos con razonamiento (gpt-5, gpt-6...) lo rechazan o
     # gastan el límite pensando y devuelven texto vacío. La longitud la marca el prompt.
-    return {
+    peticion = {
         "model": modelo,
         "messages": [
             {
@@ -26,6 +32,9 @@ def construir_peticion(modelo, prompt, datos_jpeg):
             }
         ],
     }
+    if modelo in ESFUERZO_RAZONAMIENTO:
+        peticion["reasoning_effort"] = ESFUERZO_RAZONAMIENTO[modelo]
+    return peticion
 
 
 def extraer_texto(respuesta):

@@ -6,7 +6,7 @@ from ia.servicio import Ajustes
 
 
 def prueba_modelo_vacio_usa_el_primero_del_servicio():
-    assert Ajustes("gemini", "  ", "").modelo_efectivo() == "gemini-3.8-flash"
+    assert Ajustes("gemini", "  ", "").modelo_efectivo() == "gemini-3.5-flash-lite"
 
 
 def prueba_la_url_solo_se_cambia_en_servicios_locales():

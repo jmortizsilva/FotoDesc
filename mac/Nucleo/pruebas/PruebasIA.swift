@@ -31,7 +31,7 @@ let jpegMinimo = jpegDePrueba()
     let gemini = AjustesIA(idProveedor: "gemini")
     #expect(mensaje(ErrorIA(.sinClave), ajustes: gemini) == "Falta la clave de Google Gemini. Ponla en Ajustes.")
     #expect(mensaje(ErrorIA(.clave), ajustes: gemini) == "La clave de Google Gemini no es válida.")
-    #expect(mensaje(ErrorIA(.modelo), ajustes: gemini) == "El modelo gemini-3.8-flash no existe en Google Gemini.")
+    #expect(mensaje(ErrorIA(.modelo), ajustes: gemini) == "El modelo gemini-3.5-flash-lite no existe en Google Gemini.")
     #expect(mensaje(ErrorIA(.conexion), ajustes: AjustesIA(idProveedor: "ollama"))
             == "No se puede conectar con Ollama. Comprueba que está abierto.")
     #expect(mensaje(ErrorIA(.otro), ajustes: gemini) == "No se pudo describir la foto: error desconocido")
@@ -47,7 +47,7 @@ let jpegMinimo = jpegDePrueba()
 }
 
 @Test func elModeloYLaDireccionEfectivos() {
-    #expect(AjustesIA(idProveedor: "gemini", modelo: "  ").modeloEfectivo == "gemini-3.8-flash")
+    #expect(AjustesIA(idProveedor: "gemini", modelo: "  ").modeloEfectivo == "gemini-3.5-flash-lite")
     #expect(AjustesIA(idProveedor: "ollama", url: "http://otro:1234/v1").urlEfectiva == "http://otro:1234/v1")
     // La dirección solo se puede cambiar en los servicios locales.
     #expect(AjustesIA(idProveedor: "openai", url: "http://otro").urlEfectiva == "https://api.openai.com/v1")
@@ -62,7 +62,8 @@ let jpegMinimo = jpegDePrueba()
     let peticion = try #require(transporte.peticion)
     #expect(peticion.url?.absoluteString == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
     #expect(peticion.value(forHTTPHeaderField: "Authorization") == "Bearer secreta")
-    #expect(transporte.cuerpo["model"] as? String == "gemini-3.8-flash")
+    #expect(transporte.cuerpo["model"] as? String == "gemini-3.5-flash-lite")
+    #expect(transporte.cuerpo["reasoning_effort"] == nil)
     #expect(transporte.cuerpo["max_tokens"] == nil)
 }
 
@@ -231,4 +232,11 @@ func elLlaveroGuardaCambiaYBorra() throws {
     try llavero.guardar("", en: "gemini")
     #expect(llavero.leer("gemini") == "")
     try llavero.guardar("", en: "gemini")  // Borrar lo que no está no es un error
+}
+
+@Test func gemini38FlashPideRazonamientoBajo() async throws {
+    let transporte = TransporteFalso(200, #"{"choices":[{"message":{"content":"Hola"}}]}"#)
+    _ = try await pedirTexto(ajustes: AjustesIA(idProveedor: "gemini", modelo: "gemini-3.8-flash"), clave: "c",
+                             texto: "x", jpeg: jpegMinimo, transporte: transporte)
+    #expect(transporte.cuerpo["reasoning_effort"] as? String == "low")
 }

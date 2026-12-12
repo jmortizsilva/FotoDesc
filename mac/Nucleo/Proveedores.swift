@@ -34,7 +34,7 @@ public let proveedores: [Proveedor] = [
               ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]),
     Proveedor("gemini", "Google Gemini", "Google Gemini", .compatibleOpenAI,
               "https://generativelanguage.googleapis.com/v1beta/openai",
-              ["gemini-3.8-flash", "gemini-3.5-flash-lite"]),
+              ["gemini-3.5-flash-lite", "gemini-3.8-flash"]),
     Proveedor("groq", "Groq", "Groq", .compatibleOpenAI, "https://api.groq.com/openai/v1",
               ["qwen/qwen3.8-27b"]),
     Proveedor("openrouter", "OpenRouter", "OpenRouter", .compatibleOpenAI, "https://openrouter.ai/api/v1",

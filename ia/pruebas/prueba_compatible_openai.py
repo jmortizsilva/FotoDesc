@@ -92,3 +92,8 @@ def prueba_respuesta_sin_texto_es_error(respuesta):
     # La versión 1.0 guardaba "No se encontró contenido..." como descripción de la foto.
     with pytest.raises(ErrorIA):
         co.extraer_texto(respuesta)
+
+
+def prueba_gemini_38_flash_pide_razonamiento_bajo():
+    assert co.construir_peticion("gemini-3.8-flash", "x", b"\xff\xd8")["reasoning_effort"] == "low"
+    assert "reasoning_effort" not in co.construir_peticion("gemini-3.5-flash-lite", "x", b"\xff\xd8")

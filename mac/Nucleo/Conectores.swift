@@ -17,6 +17,11 @@ public let segundosDeEspera: TimeInterval = 60
 
 // MARK: - Compatible con OpenAI (OpenAI, Gemini, Groq, OpenRouter, Ollama)
 
+/// Modelos que razonan mucho por defecto y no dejan apagarlo: se les pide el mínimo
+/// que admiten. Con su valor por defecto («medium»), gemini-3.8-flash tardaba más de
+/// 20 segundos incluso en la prueba de conexión. No admite «minimal».
+let esfuerzoRazonamiento: [String: String] = ["gemini-3.8-flash": "low"]
+
 func peticionOpenAI(url: String, clave: String, modelo: String, texto: String, jpeg: Data) throws -> URLRequest {
     guard let destino = URL(string: url.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/chat/completions")
     else { throw ErrorIA(.conexion, "la dirección no es válida.") }
@@ -26,7 +31,7 @@ func peticionOpenAI(url: String, clave: String, modelo: String, texto: String, j
     if !clave.isEmpty { peticion.setValue("Bearer " + clave, forHTTPHeaderField: "Authorization") }
     // Sin max_tokens: los modelos con razonamiento lo rechazan o gastan el límite
     // pensando y devuelven texto vacío. La longitud la marca la instrucción.
-    let cuerpo: [String: Any] = [
+    var cuerpo: [String: Any] = [
         "model": modelo,
         "messages": [[
             "role": "user",
@@ -36,6 +41,7 @@ func peticionOpenAI(url: String, clave: String, modelo: String, texto: String, j
             ],
         ]],
     ]
+    if let esfuerzo = esfuerzoRazonamiento[modelo] { cuerpo["reasoning_effort"] = esfuerzo }
     peticion.httpBody = try JSONSerialization.data(withJSONObject: cuerpo)
     return peticion
 }
