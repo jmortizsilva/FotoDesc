@@ -10,7 +10,7 @@ from interfaz.dialogos import DialogoAcercaDe, DialogoAyuda, DialogoEditar
 from interfaz.progreso import Cancelado, ejecutar_con_progreso
 from interfaz import voz
 from interfaz.buscador_lugares import BuscadorLugares
-from logica import columnas, lugares, metadatos
+from logica import columnas, lugares, metadatos, vista_previa
 from ubicacion.cache import CacheLugares
 from ubicacion.nominatim import Nominatim
 
@@ -322,9 +322,8 @@ class VentanaPrincipal(wx.Frame):
 
     def actualizar_vista_previa(self, ruta):
         try:
-            img = wx.Image(ruta, wx.BITMAP_TYPE_ANY)
-            img = img.Scale(300, 300, wx.IMAGE_QUALITY_HIGH)
-            self.preview_bitmap.SetBitmap(img.ConvertToBitmap())
+            ancho, alto, datos = vista_previa.vista_previa(ruta)
+            self.preview_bitmap.SetBitmap(wx.Image(ancho, alto, datos).ConvertToBitmap())
             self.panel_preview.Layout()
         except Exception as e:
             self.avisar("Error al cargar la vista previa: " + str(e), "Error", wx.OK | wx.ICON_ERROR)
