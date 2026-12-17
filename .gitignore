@@ -9,3 +9,6 @@ dist/
 .build/
 .swiftpm/
 .DS_Store
+# Lo que genera PyInstaller
+build/
+dist/

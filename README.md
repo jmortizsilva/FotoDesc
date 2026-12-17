@@ -33,4 +33,10 @@ Para pasar las pruebas: `pip install -r requirements-desarrollo.txt` y después 
 - `ia/`: la petición de descripción al servicio de IA, con pruebas en `ia/pruebas/`.
 - `interfaz/`: ventanas y diálogos.
 
-El ejecutable para Windows se publica como descarga en la página de versiones de GitHub, no dentro del repositorio.
+## Versión portable para Windows
+
+Se descarga de la página de versiones de GitHub: es un `.zip` que se descomprime donde se quiera y se abre con `FotoDesc.exe`, sin instalar nada ni tener Python.
+
+La genera GitHub Actions (`.github/workflows/windows.yml`, con `empaquetado/windows.spec`) al subir una etiqueta como `v2.0`, y la deja en un borrador de versión hasta que se publica a mano. También se puede lanzar desde la pestaña Actions para obtener el `.zip` de prueba sin crear versión.
+
+El ejecutable no va firmado: la primera vez Windows avisa con «Windows protegió su PC». Se abre con «Más información» y «Ejecutar de todos modos».

@@ -1,0 +1,65 @@
+# Versión portable de Windows: pruebas, ejecutable y .zip.
+# - Al subir una etiqueta v* (por ejemplo v2.0), deja el .zip en un borrador de versión
+#   en GitHub. No se publica hasta que se publica a mano el borrador.
+# - Lanzado a mano desde la pestaña Actions, deja el .zip como artefacto del flujo.
+name: Windows portable
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-desarrollo.txt "pyinstaller>=6.22"
+
+      - name: Pruebas
+        run: python -m pytest
+
+      - name: Generar el ejecutable
+        run: pyinstaller --noconfirm empaquetado/windows.spec
+
+      # El .exe no tiene consola: escribe el resultado en un fichero.
+      - name: Comprobar el ejecutable
+        shell: pwsh
+        run: |
+          $informe = Join-Path $PWD "comprobacion.txt"
+          $proceso = Start-Process dist\FotoDesc\FotoDesc.exe -ArgumentList "--comprobar", "`"$informe`"" -Wait -PassThru
+          Get-Content $informe
+          if ($proceso.ExitCode -ne 0) { exit 1 }
+
+      - name: Comprimir
+        id: zip
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "prueba-$($env:GITHUB_SHA.Substring(0, 8))" }
+          $nombre = "FotoDesc-$version-Windows.zip"
+          Compress-Archive -Path dist\FotoDesc -DestinationPath $nombre
+          "nombre=$nombre" >> $env:GITHUB_OUTPUT
+
+      - name: Guardar como artefacto
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: FotoDesc-Windows
+          path: ${{ steps.zip.outputs.nombre }}
+
+      - name: Crear el borrador de versión
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME "${{ steps.zip.outputs.nombre }}" --draft --title "FotoDesc $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "Versión portable para Windows: descomprimir y abrir FotoDesc.exe."
