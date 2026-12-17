@@ -6,9 +6,7 @@ build/
 dist/
 *.exe
 *.spec
+!empaquetado/windows.spec
 .build/
 .swiftpm/
 .DS_Store
-# Lo que genera PyInstaller
-build/
-dist/
