@@ -61,3 +61,10 @@ def prueba_errores_se_clasifican(clase, tipo):
     with pytest.raises(ErrorIA) as e:
         claude.describir("k", "m", "p", b"x", cliente=ClienteFalso(excepcion=error_de(clase)))
     assert e.value.tipo == tipo
+
+
+def prueba_deja_margen_para_razonar():
+    respuesta = SimpleNamespace(stop_reason="end_turn", content=[bloque("Hola")])
+    cliente = ClienteFalso(respuesta)
+    claude.describir("k", "claude-opus-5-5", "p", b"\xff\xd8", cliente=cliente)
+    assert cliente.peticiones[0]["max_tokens"] == 16000

@@ -7,6 +7,9 @@ from ia import errores
 from ia.errores import ErrorIA
 
 
+MAX_TOKENS = 16000
+
+
 def construir_mensajes(prompt, datos_jpeg):
     return [{
         "role": "user",
@@ -31,9 +34,10 @@ def describir(clave, modelo, prompt, datos_jpeg, timeout=60, cliente=None):
     cliente = cliente or anthropic.Anthropic(api_key=clave, timeout=timeout, max_retries=1)
     try:
         # max_tokens incluye lo que el modelo razona antes de contestar: con poco margen
-        # la respuesta se corta.
+        # la respuesta se corta. Es el mismo valor que en la versión de Mac. Por encima de
+        # unos 21000, la librería exige streaming en las peticiones sin él.
         respuesta = cliente.messages.create(
-            model=modelo, max_tokens=4000, messages=construir_mensajes(prompt, datos_jpeg))
+            model=modelo, max_tokens=MAX_TOKENS, messages=construir_mensajes(prompt, datos_jpeg))
     except anthropic.AuthenticationError:
         raise ErrorIA(errores.CLAVE)
     except anthropic.PermissionDeniedError:
